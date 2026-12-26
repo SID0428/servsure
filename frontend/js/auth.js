@@ -75,12 +75,108 @@ function handleAuthSuccess(user, session_token, targetMessageId = "formMessage")
 }
 
 // -------------------------------------------------------------
+// Offline Demo / Dummy Login Credentials (bypasses DB check)
+// -------------------------------------------------------------
+const DEMO_BYPASS_ACCOUNTS = {
+  customer: {
+    identifier: "demo.customer@servsure.com",
+    password: "Demo@12345",
+    user: {
+      id: "demo-customer-001",
+      name: "Demo Customer",
+      email: "demo.customer@servsure.com",
+      phone: "9000000001",
+      role: "customer",
+      address: "123 Demo Street, Bengaluru",
+      is_active: true,
+      is_demo: true,
+    },
+  },
+  company: {
+    identifier: "demo.company@servsure.com",
+    password: "Demo@12345",
+    user: {
+      id: "demo-company-001",
+      name: "Demo Appliances Pvt Ltd",
+      email: "demo.company@servsure.com",
+      phone: "9000000002",
+      role: "company",
+      is_active: true,
+      is_demo: true,
+    },
+  },
+  franchise: {
+    identifier: "demo.franchise@servsure.com",
+    password: "Demo@12345",
+    user: {
+      id: "demo-franchise-001",
+      name: "Demo Franchise Hub",
+      email: "demo.franchise@servsure.com",
+      phone: "9000000003",
+      role: "franchise",
+      branch_id: "demo-branch-001",
+      branch_name: "Demo Central Branch",
+      company_id: "demo-company-001",
+      company_name: "Demo Appliances Pvt Ltd",
+      pincode: "560001",
+      is_active: true,
+      is_demo: true,
+    },
+  },
+  technician: {
+    identifier: "demo.technician@servsure.com",
+    password: "Demo@12345",
+    user: {
+      id: "demo-technician-001",
+      name: "Demo Technician",
+      email: "demo.technician@servsure.com",
+      phone: "9000000004",
+      role: "technician",
+      title: "Senior Field Technician",
+      branch_id: "demo-branch-001",
+      branch_name: "Demo Central Branch",
+      company_branch: "Demo Central Branch",
+      rating: 4.8,
+      total_jobs: 42,
+      is_active: true,
+      is_demo: true,
+    },
+  },
+  admin: {
+    identifier: "demo.admin@servsure.com",
+    password: "Demo@12345",
+    user: {
+      id: "demo-admin-001",
+      name: "Demo Administrator",
+      email: "demo.admin@servsure.com",
+      phone: "9000000005",
+      role: "admin",
+      is_active: true,
+      is_demo: true,
+    },
+  },
+};
+
+// -------------------------------------------------------------
 // Standard Password Login
 // -------------------------------------------------------------
 async function handleLogin(event) {
   event.preventDefault();
   const button = byId("submitBtn");
   const original = button.innerHTML;
+  const identifier = byId("identifier").value.trim();
+  const password = byId("password").value;
+
+  const demoAccount = DEMO_BYPASS_ACCOUNTS[role];
+  if (
+    demoAccount &&
+    identifier.toLowerCase() === demoAccount.identifier &&
+    password === demoAccount.password
+  ) {
+    handleAuthSuccess(demoAccount.user, `demo-offline-token-${role}`, "formMessage");
+    return;
+  }
+
   button.disabled = true;
   button.innerHTML = "<span>Signing in…</span><span aria-hidden=\"true\">→</span>";
   setMessage("");
@@ -89,7 +185,7 @@ async function handleLogin(event) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ identifier: byId("identifier").value.trim(), password: byId("password").value, role }),
+      body: JSON.stringify({ identifier, password, role }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Unable to sign in. Check your details and try again.");
